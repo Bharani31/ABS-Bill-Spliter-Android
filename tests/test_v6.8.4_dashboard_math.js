@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+const src=html.slice(html.indexOf('function aggregateDashboard('),html.indexOf('function dashBarRows('));
+const billA={id:1,total:100,items:[{name:'Rice',qty:1,price:100,category:'Groceries',owners:['Bharani'],splits:{Bharani:100}}],payments:[{person:'Bharani',amount:100}]};
+const billB={id:2,total:500,items:[{name:'Chair',qty:1,price:500,category:'Household',owners:['Abdul'],splits:{Abdul:100}}],payments:[{person:'Abdul',amount:500}]};
+const ctx={bills:[billA,billB],PEOPLE:['Bharani','Abdul'],normalizeBill:b=>b,suggestCategory:()=> 'Other',total:p=>p.qty*p.price,shareFor:(p,n)=>p.owners.includes(n)?p.qty*p.price*(p.splits[n]||0)/100:0,paymentBalances:b=>({paid:b.payments.reduce((s,p)=>s+p.amount,0),net:{Bharani:b.id===1?0:0,Abdul:0}}),Math,Number,Object};
+vm.createContext(ctx);vm.runInContext(src+';this.aggregateDashboard=aggregateDashboard;',ctx);
+const one=ctx.aggregateDashboard(billA);
+assert.equal(one.group,100);assert.equal(one.bills,1);assert.equal(one.paid,100);assert.equal(one.people.Bharani,100);assert.equal(one.people.Abdul,0);assert.equal(one.categories.Groceries,100);assert.equal(one.categories.Household,undefined);
+const two=ctx.aggregateDashboard(billB);
+assert.equal(two.group,500);assert.equal(two.bills,1);assert.equal(two.people.Abdul,500);assert.equal(two.categories.Household,500);assert.equal(two.categories.Groceries,undefined);
+console.log('PASS: dashboard math isolates each selected bill (no cross-bill totals or categories)');

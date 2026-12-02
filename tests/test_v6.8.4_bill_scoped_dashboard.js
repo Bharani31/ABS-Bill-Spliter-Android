@@ -1,0 +1,14 @@
+const fs=require('fs');
+const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const open=html.slice(html.indexOf('function openBill('),html.indexOf('async function addVendorPayment('));
+if(!open.includes('This bill only')) throw new Error('Bill detail dashboard must be labelled This bill only');
+if(!open.includes('detailDashboardBillId=b.id')) throw new Error('Opening a bill must set the dashboard scope to that bill');
+if(!open.includes("renderDashboard('detailDashboardContent','detailSharedDashTab','detailIndividualDashTab',b)")) throw new Error('Bill detail must render dashboard with the opened bill');
+const agg=html.slice(html.indexOf('function aggregateDashboard('),html.indexOf('function dashBarRows('));
+if(!agg.includes('scopeBill?[normalizeBill(scopeBill)]:bills.map(normalizeBill)')) throw new Error('Scoped aggregation must use only the selected bill');
+const renderer=html.slice(html.indexOf('function renderDashboard('),html.indexOf('function openDashboard()'));
+if(!renderer.includes('aggregateDashboard(scopeBill)')) throw new Error('Renderer must aggregate the selected bill');
+if(!renderer.includes('for(const b of selectedBills)')) throw new Error('Individual category breakdown must use the selected bill');
+if(!renderer.includes('This bill')) throw new Error('Outstanding balance copy must be bill-specific');
+if(!html.includes("function setDetailDashboardMode(mode){dashboardMode=mode;const b=bills.find(x=>x.id===detailDashboardBillId)||null;renderDashboard('detailDashboardContent','detailSharedDashTab','detailIndividualDashTab',b)}")) throw new Error('Dashboard tab switching must preserve bill scope');
+console.log('PASS: embedded dashboard totals, categories, individual allocations and balances are scoped to the currently opened bill');

@@ -1,0 +1,18 @@
+# Android / Gradle outputs
+.gradle/
+.gradle-user-home/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Local signing keys and machine-specific files
+*.jks
+*.keystore
+keystore.properties
+
+# OS/editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

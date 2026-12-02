@@ -1,0 +1,10 @@
+const fs=require('fs');
+const html=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+const open=html.slice(html.indexOf('function openBill('),html.indexOf('async function addVendorPayment('));
+if(!open.includes('${paymentSection(b)}')) throw new Error('Payment details must remain on bill detail page');
+if(!open.includes('Spending dashboard')) throw new Error('Spending dashboard must be embedded in bill detail page');
+if(!open.includes('This bill only')) throw new Error('Embedded dashboard must be scoped to current bill');
+if(!open.includes("renderDashboard('detailDashboardContent','detailSharedDashTab','detailIndividualDashTab',b)")) throw new Error('Embedded dashboard must render using the currently opened bill');
+if(html.includes('onclick="openDashboard()">▥ View spending dashboard</button>')) throw new Error('Standalone home dashboard shortcut should remain removed');
+if(!html.includes('function setDetailDashboardMode(mode)')) throw new Error('Embedded shared/individual tabs must work');
+console.log('PASS: dashboard embedded after bill payment details and scoped to the opened bill');
